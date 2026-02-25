@@ -1,6 +1,6 @@
 import { SimpleGrid, Spinner, Text } from '@chakra-ui/react';
-import { useCallback, useRef, useState } from 'react';
-import { BreedQuery } from '../App';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { BreedQuery } from '../types/breedQuery';
 import useDogBreeds from '../hooks/useDogBreeds';
 import usePrevious from '../hooks/usePrevious';
 import DogBreedCardSkeleton from './DogBreedCardSkeleton';
@@ -17,6 +17,12 @@ const DogBreedGrid = ({breedQuery}: Props) => {
   const prevSearch = usePrevious(breedQuery.searchText)
   const intObserver = useRef<IntersectionObserver | null>(null)
   const [isAtTop, setIsAtTop] = useState(true)
+  const queryKey = useMemo(() => JSON.stringify(breedQuery), [breedQuery]);
+
+  useEffect(() => {
+    setOffset(0);
+    setIsAtTop(true);
+  }, [queryKey]);
 
   const lastBreedRef = useCallback((breed: Element) => {
     if (isLoading) return
@@ -39,6 +45,7 @@ const DogBreedGrid = ({breedQuery}: Props) => {
   }, [isLoading, hasMore, breedQuery.searchText] )
 
   if (error) return <Text textAlign='center'>{error}</Text>
+  if (!isLoading && dogBreeds.length === 0) return <Text textAlign='center'>No breeds match these filters. Try relaxing a filter.</Text>
 
   const content = dogBreeds.map((breed, i) => {
     if (dogBreeds.length === i + 1) {
