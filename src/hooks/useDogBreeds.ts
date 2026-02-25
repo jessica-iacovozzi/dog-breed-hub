@@ -1,6 +1,6 @@
 import { CanceledError } from "axios";
 import { useEffect, useState } from "react";
-import { BreedQuery } from "../App";
+import { BreedQuery } from "../types/breedQuery";
 import { getBreedsPage } from "../services/api-client";
 
 export interface DogBreed {
@@ -41,13 +41,9 @@ const useDogBreeds = (breedQuery: BreedQuery, offset = 0) => {
     const { signal } = controller;
     setLoading(true);
 
-    getBreedsPage(offset, breedQuery.searchText, { signal })
+    getBreedsPage({ offset, breedQuery, signal })
       .then(res => {
-        if (breedQuery.searchText && offset === 0) {
-          setDogBreeds([...res]);
-        } else {
-          setDogBreeds(prev => [...prev, ...res]);
-        }
+        setDogBreeds(prev => offset === 0 ? [...res] : [...prev, ...res]);
         setHasMore(Boolean(res.length === 20))
         setLoading(false);
       })
@@ -59,7 +55,7 @@ const useDogBreeds = (breedQuery: BreedQuery, offset = 0) => {
       });
 
     return () => controller.abort();
-  }, [offset, breedQuery.searchText])
+  }, [offset, breedQuery.searchText, breedQuery.traitFilters])
 
   return { dogBreeds, error, isLoading, hasMore }
 }

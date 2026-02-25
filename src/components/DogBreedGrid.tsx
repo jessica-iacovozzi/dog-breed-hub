@@ -1,6 +1,6 @@
 import { SimpleGrid, Spinner, Text } from '@chakra-ui/react';
-import { useCallback, useRef, useState } from 'react';
-import { BreedQuery } from '../App';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BreedQuery } from '../types/breedQuery';
 import useDogBreeds from '../hooks/useDogBreeds';
 import usePrevious from '../hooks/usePrevious';
 import DogBreedCardSkeleton from './DogBreedCardSkeleton';
@@ -15,8 +15,14 @@ const DogBreedGrid = ({breedQuery}: Props) => {
   const { dogBreeds, error, isLoading, hasMore } = useDogBreeds(breedQuery, offset)
   const skeletons = [1, 2, 3, 4, 5, 6, 7, 8]
   const prevSearch = usePrevious(breedQuery.searchText)
+  const prevFilters = usePrevious(breedQuery.traitFilters)
   const intObserver = useRef<IntersectionObserver | null>(null)
   const [isAtTop, setIsAtTop] = useState(true)
+
+  useEffect(() => {
+    setOffset(0)
+    setIsAtTop(true)
+  }, [breedQuery.traitFilters])
 
   const lastBreedRef = useCallback((breed: Element) => {
     if (isLoading) return
@@ -28,7 +34,9 @@ const DogBreedGrid = ({breedQuery}: Props) => {
         setOffset(prev => prev + 20)
         setIsAtTop(false)
       }
-      if (breedQuery.searchText && (prevSearch !== breedQuery.searchText) && window.pageYOffset === 0) {
+      const searchChanged = breedQuery.searchText && (prevSearch !== breedQuery.searchText) && window.pageYOffset === 0
+      const filtersChanged = prevFilters && prevFilters !== breedQuery.traitFilters && window.pageYOffset === 0
+      if (searchChanged || filtersChanged) {
         setOffset(0)
         setIsAtTop(true)
       }
@@ -36,7 +44,7 @@ const DogBreedGrid = ({breedQuery}: Props) => {
       rootMargin: '100px'
     })
     intObserver.current.observe(breed)
-  }, [isLoading, hasMore, breedQuery.searchText] )
+  }, [isLoading, hasMore, breedQuery.searchText, breedQuery.traitFilters] )
 
   if (error) return <Text textAlign='center'>{error}</Text>
 

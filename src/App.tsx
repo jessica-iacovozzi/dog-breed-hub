@@ -1,18 +1,37 @@
-import { Box, Grid, GridItem } from "@chakra-ui/react";
-import { useState } from "react";
+import { Box, Grid, GridItem, useDisclosure } from "@chakra-ui/react";
+import { useEffect, useMemo, useState } from "react";
 import DogBreedGrid from "./components/DogBreedGrid";
 import DogBreedHeading from "./components/DogBreedHeading";
 import NavBar from "./components/NavBar";
 import Header from "./components/Header";
 import SkipLinks from "./components/SkipLinks";
-
-export interface BreedQuery {
-  searchText?: string;
-  sortOrder?: string;
-}
+import FilterPanel from "./components/FilterPanel";
+import {
+  BreedQuery,
+  DEFAULT_TRAIT_FILTERS,
+  TraitFilters,
+} from "./types/breedQuery";
+import { parseQueryToFilters, syncQueryString } from "./utils/filterParams";
 
 function App() {
-  const [breedQuery, setBreedQuery] = useState<BreedQuery>({} as BreedQuery);
+  const { isOpen, onOpen, onClose } = useDisclosure();
+  const initialFilters = useMemo(() => parseQueryToFilters(DEFAULT_TRAIT_FILTERS), []);
+  const [breedQuery, setBreedQuery] = useState<BreedQuery>({
+    searchText: initialFilters.searchText,
+    traitFilters: initialFilters.traitFilters,
+  });
+
+  useEffect(() => {
+    syncQueryString(breedQuery);
+  }, [breedQuery]);
+
+  const handleSearch = (searchText: string) => {
+    setBreedQuery((prev) => ({ ...prev, searchText }));
+  };
+
+  const handleFiltersChange = (traitFilters: TraitFilters) => {
+    setBreedQuery((prev) => ({ ...prev, traitFilters }));
+  };
 
   return (
     <Box position="relative">
@@ -24,7 +43,7 @@ function App() {
           gap='2'>
         <GridItem area="nav">
           <nav id="navigation" aria-label="Main Navigation">
-            <NavBar onSearch={(searchText) => setBreedQuery({...breedQuery, searchText})} />
+            <NavBar onSearch={handleSearch} onOpenFilters={onOpen} />
           </nav>
         </GridItem>
         <GridItem area="header" margin={4}>
@@ -37,6 +56,12 @@ function App() {
           </main>
         </GridItem>
       </Grid>
+      <FilterPanel
+        isOpen={isOpen}
+        onClose={onClose}
+        value={breedQuery}
+        onChange={handleFiltersChange}
+      />
     </Box>
   )
 }

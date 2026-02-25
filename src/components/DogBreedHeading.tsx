@@ -1,5 +1,5 @@
 import { Heading } from "@chakra-ui/react";
-import { BreedQuery } from "../App";
+import { BreedQuery } from "../types/breedQuery";
 
 interface Props {
   breedQuery: BreedQuery;
